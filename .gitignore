@@ -1,0 +1,7 @@
+.venv
+data
+NOTATKI.md
+eksploracja.py
+nauka_*.py
+.DS_Store
+__pycache__/
