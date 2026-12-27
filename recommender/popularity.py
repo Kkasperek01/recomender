@@ -6,7 +6,7 @@ def build_popularity(interactions):
     popularity = interactions.groupby("product_id")["score"].sum().sort_values(ascending=False)
     return popularity
 
-train = pd.read_csv("data/processed/train.csv")
+train = pd.read_csv(data.TRAIN_PATH)
 df_weighted = data.add_weights(train)
 interactions = data.build_interactions(df_weighted)
 popularity = build_popularity(interactions)

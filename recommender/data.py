@@ -1,4 +1,7 @@
 import pandas as pd 
+from recommender import data
+
+TRAIN_PATH = "data/processed/train.csv"
 
 def load_raw():
     df= pd.read_csv("data/raw/events.csv")

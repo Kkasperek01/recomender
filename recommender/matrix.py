@@ -2,7 +2,7 @@ import pandas as pd
 from recommender import data 
 from scipy.sparse import csr_matrix
 
-train = pd.read_csv("data/processed/train.csv")
+train = pd.read_csv(data.TRAIN_PATH)
 df_weighted = data.add_weights(train)
 interactions = data.build_interactions(df_weighted)
 

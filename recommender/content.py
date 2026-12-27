@@ -15,23 +15,25 @@ feature_matrix = features.sparse.to_coo().tocsr().astype(float)
 
 content_idx = pd.Series(range(len(products)), index=products["product_id"])
 
-def content_scores(user_id):
-    user_rows  = interactions[(interactions["user_id"]== user_id  )]
-    if len(user_rows) == 0:
-      return None
+def content_scores(user_id, history=None):
+    if history is None:
+        history = interactions[interactions["user_id"] == user_id]
+    if len(history) == 0:
+        return None
 
-    positions = content_idx[user_rows ["product_id"]].values
-    weights   = user_rows["score"].values
-    profile   = (weights @ feature_matrix[positions]) / weights.sum()
+    positions = content_idx[history["product_id"]].values
+    weights = history["score"].values
+    profile = (weights @ feature_matrix[positions]) / weights.sum()
     sims = (feature_matrix @ profile) / (np.sqrt(3) * np.linalg.norm(profile))
     sims[positions] = 0
     return sims
 
-def recommend_content(user_id, k):
-    sims = content_scores(user_id)
+
+def recommend_content(user_id, k, history=None):
+    sims = content_scores(user_id, history)
     if sims is None:
-       return []
-    top = np.argsort(- sims)[:k]
+        return []
+    top = np.argsort(-sims)[:k]
     return products["product_id"].values[top].tolist()
 
 
