@@ -1,7 +1,12 @@
 [theme]
-base = "dark"
-primaryColor = "#5fd6c0"
-backgroundColor = "#12141c"
-secondaryBackgroundColor = "#1c1f2b"
-textColor = "#eef0f7"
-borderColor = "#2c3042"
+base = "light"
+primaryColor = "#ffce00"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f4f4f4"
+textColor = "#1a1a1a"
+borderColor = "#d5d5d5"
+baseRadius = "none"
+font = "'Libre Franklin':https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400..800&display=swap, sans-serif"
+
+[client]
+toolbarMode = "minimal"

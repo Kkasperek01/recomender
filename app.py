@@ -4,6 +4,7 @@ import altair as alt
 import streamlit as st
 import pandas as pd
 import requests
+from rysunki import drawing
  
 API_URL = "http://127.0.0.1:8000"
  
@@ -26,51 +27,52 @@ categories = {
 }
  
 category_names = {
-    "electronics.audio.headphone": ("🎧", "Słuchawki"),
-    "electronics.audio.acoustic": ("🔊", "Głośniki"),
-    "electronics.audio.microphone": ("🎤", "Mikrofony"),
-    "electronics.audio": ("🎵", "Audio"),
-    "electronics.telephone": ("📱", "Telefony"),
-    "electronics.video.tv": ("📺", "Telewizory"),
-    "electronics.video.projector": ("📽️", "Projektory"),
-    "electronics.video": ("🎬", "Wideo"),
-    "electronics.camera": ("📷", "Aparaty i kamery"),
-    "electronics.tablet": ("📲", "Tablety"),
-    "electronics.clocks": ("⌚", "Zegarki"),
-    "electronics": ("🔌", "Elektronika"),
-    "computers.components.videocards": ("🎮", "Karty graficzne"),
-    "computers.components.cpu": ("🧠", "Procesory"),
-    "computers.components.motherboard": ("🧩", "Płyty główne"),
-    "computers.components.memory": ("💾", "Pamięć RAM"),
-    "computers.components.hdd": ("💽", "Dyski"),
-    "computers.components.power_supply": ("⚡", "Zasilacze"),
-    "computers.components.cooler": ("❄️", "Chłodzenie"),
-    "computers.components": ("🔧", "Podzespoły"),
-    "computers.peripherals.printer": ("🖨️", "Drukarki"),
-    "computers.peripherals.monitor": ("🖥️", "Monitory"),
-    "computers.peripherals.mouse": ("🖱️", "Myszki"),
-    "computers.peripherals.keyboard": ("⌨️", "Klawiatury"),
-    "computers.peripherals.camera": ("📹", "Kamery internetowe"),
-    "computers.peripherals.joystick": ("🕹️", "Kontrolery do gier"),
-    "computers.peripherals.wifi": ("📶", "Sprzęt Wi-Fi"),
-    "computers.peripherals": ("🖱️", "Akcesoria komputerowe"),
-    "computers.notebook": ("💻", "Laptopy"),
-    "computers.desktop": ("🖥️", "Komputery stacjonarne"),
-    "computers.ebooks": ("📖", "Czytniki e-booków"),
-    "computers.network": ("📡", "Sprzęt sieciowy"),
-    "computers": ("💻", "Komputery"),
-    "stationery.cartrige": ("🖋️", "Tusze i tonery"),
-    "stationery": ("✏️", "Artykuły biurowe"),
-    "appliances.environment.vacuum": ("🧹", "Odkurzacze"),
-    "appliances": ("🏠", "Sprzęt domowy"),
-    "furniture": ("🪑", "Meble"),
-    "auto": ("🚗", "Motoryzacja"),
-    "construction.tools.drill": ("🛠️", "Wiertarki"),
-    "construction.tools.light": ("💡", "Oświetlenie"),
-    "construction": ("🛠️", "Narzędzia"),
+    "electronics.audio.headphone": ("headphones", "Słuchawki"),
+    "electronics.audio.acoustic": ("speaker", "Głośniki"),
+    "electronics.audio.microphone": ("microphone", "Mikrofony"),
+    "electronics.audio": ("speaker", "Audio"),
+    "electronics.telephone": ("phone", "Telefony"),
+    "electronics.video.tv": ("tv", "Telewizory"),
+    "electronics.video.projector": ("projector", "Projektory"),
+    "electronics.video": ("tv", "Wideo"),
+    "electronics.camera": ("camera", "Aparaty i kamery"),
+    "electronics.tablet": ("tablet", "Tablety"),
+    "electronics.clocks": ("watch", "Zegarki"),
+    "electronics": ("plug", "Elektronika"),
+    "computers.components.videocards": ("gpu", "Karty graficzne"),
+    "computers.components.cpu": ("cpu", "Procesory"),
+    "computers.components.motherboard": ("motherboard", "Płyty główne"),
+    "computers.components.memory": ("memory", "Pamięć RAM"),
+    "computers.components.hdd": ("disk", "Dyski"),
+    "computers.components.power_supply": ("power", "Zasilacze"),
+    "computers.components.cooler": ("cooler", "Chłodzenie"),
+    "computers.components": ("motherboard", "Podzespoły"),
+    "computers.peripherals.printer": ("printer", "Drukarki"),
+    "computers.peripherals.monitor": ("monitor", "Monitory"),
+    "computers.peripherals.mouse": ("mouse", "Myszki"),
+    "computers.peripherals.keyboard": ("keyboard", "Klawiatury"),
+    "computers.peripherals.camera": ("webcam", "Kamery internetowe"),
+    "computers.peripherals.joystick": ("gamepad", "Kontrolery do gier"),
+    "computers.peripherals.wifi": ("router", "Sprzęt Wi-Fi"),
+    "computers.peripherals": ("mouse", "Akcesoria komputerowe"),
+    "computers.notebook": ("laptop", "Laptopy"),
+    "computers.desktop": ("desktop", "Komputery stacjonarne"),
+    "computers.ebooks": ("ebook", "Czytniki e-booków"),
+    "computers.network": ("router", "Sprzęt sieciowy"),
+    "computers": ("laptop", "Komputery"),
+    "stationery.cartrige": ("cartridge", "Tusze i tonery"),
+    "stationery": ("pencil", "Artykuły biurowe"),
+    "appliances.environment.vacuum": ("vacuum", "Odkurzacze"),
+    "appliances": ("washer", "Sprzęt domowy"),
+    "furniture": ("chair", "Meble"),
+    "auto": ("car", "Motoryzacja"),
+    "construction.tools.drill": ("drill", "Wiertarki"),
+    "construction.tools.light": ("bulb", "Oświetlenie"),
+    "construction": ("drill", "Narzędzia"),
 }
  
-chart_colors = ["#3987e5", "#d95926", "#199e70", "#c98500", "#d55181"]
+chart_yellow = "#ffc400"
+chart_gray = "#5a5d62"
  
 event_names = {"view": "Obejrzane", "cart": "W koszyku", "purchase": "Kupione"}
  
@@ -80,7 +82,7 @@ def category_info(code):
         if code in category_names:
             return category_names[code]
         code = code.rpartition(".")[0]
-    return "📦", "Inne produkty"
+    return "box", "Inne produkty"
  
  
 def brand_name(brand):
@@ -138,8 +140,8 @@ def cart_panel(cart, user_id):
     for item in cart:
         product_id = item["product_id"]
         quantity = item["quantity"]
-        icon, category = category_info(item["category_code"])
-        st.write(f"{icon} **{brand_name(item['brand'])}**, {category}: {format_price(item['price'] * quantity)}")
+        category = category_info(item["category_code"])[1]
+        st.write(f"**{brand_name(item['brand'])}**, {category}: {format_price(item['price'] * quantity)}")
         with st.container(horizontal=True, vertical_alignment="center"):
             if st.button("−", key=f"basket_less_{product_id}", disabled=quantity == 1):
                 set_quantity(user_id, product_id, quantity - 1)
@@ -158,86 +160,138 @@ def cart_panel(cart, user_id):
         st.rerun()
  
  
-def product_card(product, place, user_id=None, note=None):
+def product_info(product, note=""):
+    picture, category = category_info(product["category_code"])
+    label = f'<div class="shop-note">{html.escape(note)}</div>' if note else ""
+    return (
+        f'<div>{drawing(picture)}</div><div><div class="shop-brand">{html.escape(brand_name(product["brand"]))}</div>'
+        f'<div class="shop-category">{category}<br>nr {product["product_id"]}</div>'
+        f'<div class="shop-price">{format_price(product["price"])}</div>{label}</div>'
+    )
+ 
+ 
+def small_buttons(product_id, place, user_id):
+    if st.button("Kup", key=f"{place}_purchase_{product_id}", type="tertiary"):
+        send_event(user_id, product_id, "purchase")
+    if st.button("Zobacz", key=f"{place}_view_{product_id}", type="tertiary"):
+        send_event(user_id, product_id, "view")
+ 
+ 
+def product_card(product, place, user_id=None):
     product_id = product["product_id"]
-    icon, category = category_info(product["category_code"])
     with st.container(key=f"card_{place}_{product_id}", gap="small"):
-        st.markdown(
-            f"""<div class="shop-icon">{icon}</div>
-<div class="shop-brand">{html.escape(brand_name(product["brand"]))}</div>
-<div class="shop-category">{category} · nr {product_id}</div>
-<div class="shop-price">{format_price(product["price"])}</div>""",
-            unsafe_allow_html=True,
-        )
-        if note is not None:
-            st.markdown(f'<div class="shop-note" title="{note}">{note or "&nbsp;"}</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="shop-card">{product_info(product)}</div>', unsafe_allow_html=True)
         if user_id is None:
             return
-        left, right = st.columns([2, 3])
-        if left.button("Zobacz", key=f"{place}_view_{product_id}", width="stretch"):
-            send_event(user_id, product_id, "view")
-        if right.button("Do koszyka", key=f"{place}_cart_{product_id}", width="stretch"):
+        if st.button("Do koszyka", key=f"{place}_cart_{product_id}", type="primary", width="stretch"):
             send_event(user_id, product_id, "cart")
-        if st.button("Kup", key=f"{place}_purchase_{product_id}", type="primary", width="stretch"):
-            send_event(user_id, product_id, "purchase")
+        with st.container(horizontal=True, gap="medium"):
+            small_buttons(product_id, place, user_id)
  
  
 def product_grid(products, place, columns, user_id=None):
     for start in range(0, len(products), columns):
-        for column, product in zip(st.columns(columns), products[start:start + columns]):
-            with column:
-                product_card(product, place, user_id)
+        with st.container(key=f"grid_{place}_{start}"):
+            for column, product in zip(st.columns(columns), products[start:start + columns]):
+                with column:
+                    product_card(product, place, user_id)
+ 
+ 
+def product_list(products, place, user_id):
+    for product in products:
+        product_id = product["product_id"]
+        picture, category = category_info(product["category_code"])
+        with st.container(key=f"row_{place}_{product_id}"):
+            image, name, number, price, buy, more = st.columns([1, 3, 1, 1.6, 1.9, 1.7], vertical_alignment="center")
+            image.markdown(drawing(picture), unsafe_allow_html=True)
+            name.markdown(
+                f"""<div class="shop-brand">{html.escape(brand_name(product["brand"]))}</div>
+<div class="shop-category">{category}</div>""",
+                unsafe_allow_html=True,
+            )
+            number.markdown(f'<div class="shop-category">{product_id}</div>', unsafe_allow_html=True)
+            price.markdown(f'<div class="shop-price">{format_price(product["price"])}</div>', unsafe_allow_html=True)
+            if buy.button("Do koszyka", key=f"{place}_cart_{product_id}", type="primary", width="stretch"):
+                send_event(user_id, product_id, "cart")
+            with more.container(horizontal=True, gap="small", horizontal_alignment="right"):
+                small_buttons(product_id, place, user_id)
+ 
+ 
+def show_table(headers, rows, marked=None):
+    head = "".join(f"<th>{html.escape(name)}</th>" for name in headers)
+    body = ""
+    for row in rows:
+        cells = "".join(f"<td>{html.escape(str(value))}</td>" for value in row)
+        body += f'<tr class="{"marked" if row[0] == marked else ""}">{cells}</tr>'
+    st.html(f'<table class="shop-table"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>')
  
  
 def history_table(history):
     rows = [
-        {
-            "Zdarzenie": event_names[event["event_type"]],
-            "Marka": brand_name(event["brand"]),
-            "Kategoria": category_info(event["category_code"])[1],
-            "Cena": format_price(event["price"]),
-            "Nr produktu": event["product_id"],
-        }
+        [
+            event_names[event["event_type"]],
+            brand_name(event["brand"]),
+            category_info(event["category_code"])[1],
+            event["product_id"],
+            format_price(event["price"]),
+        ]
         for event in history
     ]
-    st.dataframe(pd.DataFrame(rows), hide_index=True)
+    show_table(["Zdarzenie", "Marka", "Kategoria", "Nr produktu", "Cena"], rows)
  
  
 def product_label(product):
-    icon, category = category_info(product["category_code"])
-    return f"{icon} {category}, {brand_name(product['brand'])}, {format_price(product['price'])} (nr {product['product_id']})"
+    category = category_info(product["category_code"])[1]
+    return f"{brand_name(product['brand'])}, {category}, {format_price(product['price'])} (nr {product['product_id']})"
  
  
-def choose_user(col1, col2, index=0):
-    user_choice = col1.selectbox("Użytkownik", ["Nowy użytkownik"] + api_get("/users")["users"], index=index)
+def choose_user(index=0):
+    user_choice = st.selectbox("Użytkownik", ["Nowy użytkownik"] + api_get("/users")["users"], index=index)
     if user_choice == "Nowy użytkownik":
-        return col2.number_input("Numer nowego użytkownika", min_value=1, value=1001)
-    col2.text_input("Numer użytkownika", str(user_choice), disabled=True)
+        return st.number_input("Numer nowego użytkownika", min_value=1, value=1001)
     return user_choice
  
  
-def category_chart(recs, seen):
-    rows = []
-    for name, products in recs.items():
-        hits = sum(product["category_code"] in seen for product in products)
-        rows.append({"Algorytm": name, "Trafienia": hits, "Opis": f"{hits} z {len(products)}" if products else "brak rekomendacji"})
-    base = alt.Chart(pd.DataFrame(rows)).encode(
-        x=alt.X("Trafienia:Q", title="Liczba produktów", scale=alt.Scale(domain=[0, 10.8]), axis=alt.Axis(values=[0, 2, 4, 6, 8, 10])),
-        y=alt.Y("Algorytm:N", title=None, sort=None, axis=alt.Axis(labelLimit=200)),
+def format_result(value, digits):
+    return f"{value:.{digits}f}".replace(".", ",")
+ 
+ 
+def algorithm_chart(values, labels, maximum):
+    data = pd.DataFrame({"Algorytm": list(values.keys()), "Wynik": list(values.values()), "Opis": labels})
+    base = alt.Chart(data).encode(
+        x=alt.X("Wynik:Q", axis=None, scale=alt.Scale(domain=[0, maximum * 1.35])),
+        y=alt.Y("Algorytm:N", title=None, sort=None, axis=alt.Axis(labelLimit=200, labelColor="#1a1a1a", labelFontSize=14, ticks=False, domain=False)),
         tooltip=["Algorytm", "Opis"],
     )
-    bars = base.mark_bar(color=chart_colors[0], height=22, cornerRadiusEnd=4)
-    labels = base.mark_text(align="left", dx=6, color="#eef0f7", fontSize=14).encode(text="Opis:N")
-    with st.container(key="panel_seen"):
-        st.subheader("Ile z 10 rekomendacji jest z kategorii, które ta osoba już zna?")
-        st.altair_chart((bars + labels).properties(height=260))
-        st.caption(
-            "Wykres opisuje jedną osobę i jej 20 ostatnich zdarzeń. Nie mierzy trafności: content-based z założenia "
-            "poleca podobne produkty, więc zwykle wypada tu wysoko. Jakość algorytmów pokazują „Wyniki eksperymentów”."
-        )
+    color = alt.condition(alt.datum.Algorytm == "Hybryda", alt.value(chart_yellow), alt.value(chart_gray))
+    bars = base.mark_bar(height=16).encode(color=color)
+    text = base.mark_text(align="left", dx=7, color="#1a1a1a", fontSize=14).encode(text="Opis:N")
+    st.altair_chart((bars + text).properties(height=170))
  
  
-def compare_for_user(user_id):
+def alpha_chart(alpha, column, ticks, digits):
+    data = pd.DataFrame({"alpha": alpha.index, "Wynik": alpha[column].values})
+    data["Opis"] = [format_result(value, 4) for value in data["Wynik"]]
+    comma = f"replace(format(datum.value, '.{digits}f'), '.', ',')"
+    base = alt.Chart(data).encode(
+        x=alt.X("alpha:Q", title="α", axis=alt.Axis(values=[0, 0.25, 0.5, 0.75, 1], labelExpr="replace(datum.value, '.', ',')", grid=False)),
+        y=alt.Y("Wynik:Q", title=None, scale=alt.Scale(domain=[0, ticks[-1]]), axis=alt.Axis(values=ticks, labelExpr=comma)),
+        tooltip=[alt.Tooltip("alpha:Q", title="α"), "Opis"],
+    )
+    best = alt.datum.alpha == 0.25
+    line = base.mark_line(color=chart_gray, strokeWidth=2)
+    points = base.mark_circle(opacity=1).encode(
+        color=alt.condition(best, alt.value(chart_yellow), alt.value(chart_gray)),
+        size=alt.condition(best, alt.value(170), alt.value(60)),
+    )
+    text = base.mark_text(dy=-16, color="#1a1a1a", fontSize=14, fontWeight="bold").encode(text="Opis:N").transform_filter(best)
+    st.altair_chart((line + points + text).properties(height=230))
+ 
+ 
+def compare_for_user():
+    left, right = st.columns([1.25, 4.6], gap="large")
+    with left:
+        user_id = choose_user(index=1)
     history = api_get(f"/history/{user_id}")["history"]
     recs = {}
     for name, key in algorithms.items():
@@ -245,27 +299,33 @@ def compare_for_user(user_id):
  
     seen = {event["category_code"] for event in history} - {"", "unknown"}
     seen_names = sorted({category_info(code)[1] for code in seen})
-    if seen:
-        st.markdown(f"**Ten użytkownik miał kontakt z kategoriami:** {', '.join(seen_names)}")
-    else:
-        st.info("Brak znanych kategorii w historii tego użytkownika, dlatego wykres się nie pojawi.")
+    with right:
+        st.subheader("Ile z 10 rekomendacji jest z kategorii, które ta osoba już zna?")
+        if seen:
+            left.markdown("**Znane kategorie**  \n" + "  \n".join(seen_names))
+            st.caption(
+                "Wykres opisuje jedną osobę i jej 20 ostatnich zdarzeń. Nie mierzy trafności: content-based z założenia "
+                "poleca podobne produkty, więc zwykle wypada tu wysoko. Jakość algorytmów pokazują „Wyniki eksperymentów”."
+            )
+            hits = {name: sum(product["category_code"] in seen for product in products) for name, products in recs.items()}
+            labels = [f"{hits[name]} z {len(products)}" if products else "brak rekomendacji" for name, products in recs.items()]
+            algorithm_chart(hits, labels, 10)
+        else:
+            st.info("Brak znanych kategorii w historii tego użytkownika, dlatego wykres się nie pojawi.")
  
-    if seen:
-        category_chart(recs, seen)
- 
-    with st.container(key="recommended"):
-        st.subheader("Pierwsze 5 rekomendacji z każdego algorytmu")
-        st.caption("🔁 oznacza produkt, który w swojej piątce ma też inny algorytm.")
-        shown = {name: [product["product_id"] for product in products[:5]] for name, products in recs.items()}
+    st.subheader("Pierwsze 5 rekomendacji z każdego algorytmu")
+    st.caption("Żółta etykieta oznacza produkt, który w swojej piątce ma też inny algorytm.")
+    shown = {name: [product["product_id"] for product in products[:5]] for name, products in recs.items()}
+    with st.container(key="grid_compare"):
         for column, (name, products) in zip(st.columns(len(recs)), recs.items()):
             with column:
-                st.markdown(f"**{name}**")
+                st.markdown(f'<div class="shop-column">{name}</div>', unsafe_allow_html=True)
                 if not products:
                     st.info("Brak rekomendacji. Ten algorytm nie zna jeszcze tej osoby (zimny start).")
                 for product in products[:5]:
                     others = [other for other in shown if other != name and product["product_id"] in shown[other]]
-                    note = f"🔁 {', '.join(others)}" if others else ""
-                    product_card(product, f"compare_{algorithms[name]}", note=note)
+                    note = f"też {', '.join(others)}" if others else ""
+                    st.markdown(f'<div class="shop-item">{product_info(product, note)}</div>', unsafe_allow_html=True)
  
  
 @st.cache_resource
@@ -274,6 +334,44 @@ def load_results():
     alpha = pd.read_csv("results/alpha.csv", index_col=0)
     groups = pd.read_csv("results/grupy.csv", index_col=0)
     return comparison, alpha, groups
+ 
+ 
+def show_results():
+    comparison, alpha, groups = load_results()
+ 
+    st.subheader("Porównanie 5 algorytmów (K = 10)")
+    rows = [
+        [name] + [format_result(row[column], 4) for column in ["precision", "recall", "hit_rate", "coverage"]] + [format_result(row["time"], 1)]
+        for name, row in comparison.iterrows()
+    ]
+    show_table(["Algorytm", "Precision", "Recall", "HitRate", "Coverage", "Czas (s)"], rows, marked="Hybryda")
+ 
+    st.subheader("Precision i Recall")
+    for column, name, title in zip(st.columns(2, gap="large"), ["precision", "recall"], ["Precision@10", "Recall@10"]):
+        with column:
+            st.markdown(f"**{title}**")
+            algorithm_chart(comparison[name].to_dict(), [format_result(value, 4) for value in comparison[name]], comparison[name].max())
+ 
+    st.subheader("Wpływ α na hybrydę")
+    st.caption("α to waga działań innych użytkowników. Żółty punkt to wybrana wartość 0,25.")
+    left, right = st.columns(2, gap="large")
+    with left:
+        st.markdown("**Precision@10**")
+        alpha_chart(alpha, "precision", [0, 0.003, 0.006, 0.009, 0.012], 3)
+    with right:
+        st.markdown("**HitRate@10**")
+        alpha_chart(alpha, "hit_rate", [0, 0.02, 0.04, 0.06, 0.08, 0.1], 2)
+ 
+    st.subheader("HitRate@10 w grupach aktywności")
+    for column, group in zip(st.columns(3, gap="large"), ["1-2", "3-9", "10+"]):
+        with column:
+            st.markdown(f"**Liczba produktów w historii: {group.replace('-', '–')}**")
+            algorithm_chart(groups.loc[group].to_dict(), [format_result(value, 3) for value in groups.loc[group]], groups.max().max())
+ 
+    st.subheader("Wnioski")
+    st.markdown("Popularność osiągnęła najwyższą trafność rekomendacji, natomiast hybryda stanowi dobry kompromis pomiędzy trafnością a różnorodnością.")
+    st.markdown("SVD wyraźnie poprawia wyniki wraz ze wzrostem liczby interakcji użytkownika, podczas gdy Item-CF traci skuteczność.")
+    st.markdown("Najlepszą wartością parametru α dla hybrydy okazało się 0,25.")
  
  
 st.set_page_config(page_title="System rekomendacji", layout="wide")
@@ -288,11 +386,12 @@ with st.container(key="menu"):
     )
  
 if view != "Sklep":
-    st.title("System rekomendacji produktów")
+    with st.container(key="topbar"):
+        st.markdown('<div class="shop-logo">System rekomendacji produktów</div>', unsafe_allow_html=True)
  
 if view == "Sklep":
     with st.container(key="topbar"):
-        logo, client, basket = st.columns([5, 2, 2], vertical_alignment="center")
+        logo, client, basket = st.columns([4.4, 3.2, 1.6], gap="medium", vertical_alignment="center")
         logo.markdown('<div class="shop-logo">Sklep z elektroniką</div>', unsafe_allow_html=True)
         user_id = client.number_input("Numer klienta", min_value=1, value=2001)
         history = api_get(f"/history/{user_id}")["history"]
@@ -301,42 +400,39 @@ if view == "Sklep":
         with basket.popover(f"Koszyk ({count})", width="stretch"):
             cart_panel(cart, user_id)
  
-    category_name = st.segmented_control(
-        "Kategorie", list(categories.keys()), default="Wszystkie", key="shop_category", label_visibility="collapsed"
-    ) or "Wszystkie"
+    left, right = st.columns([1, 5.2], gap="large")
+    with left, st.container(key="categories"):
+        category_name = st.radio("Kategorie", list(categories.keys()), key="shop_category", width="stretch")
  
     shop = api_get("/products", {"category": categories[category_name], "limit": 12})["products"]
     recs = api_get(f"/recommendations/{user_id}", {"algorithm": "hybrid", "k": 5})["recommendations"]
  
-    with st.container(key="recommended"):
+    with right:
         st.subheader("Polecane dla Ciebie")
         if not history:
             st.caption("Nie masz jeszcze zdarzeń, dlatego widzisz najpopularniejsze produkty.")
         product_grid(recs, "recs", 5, user_id)
  
-    st.subheader("Produkty" if category_name == "Wszystkie" else category_name)
-    if not shop:
-        st.info("Brak produktów w tej kategorii.")
-    product_grid(shop, "shop", 4, user_id)
+        st.subheader("Produkty" if category_name == "Wszystkie" else category_name)
+        if not shop:
+            st.info("Brak produktów w tej kategorii.")
+        product_list(shop, "shop", user_id)
  
-    st.subheader("Twoje ostatnie zdarzenia")
-    if history:
-        history_table(history[:5])
-    else:
-        st.info("Brak zdarzeń. Kliknij Zobacz, Do koszyka albo Kup przy dowolnym produkcie.")
+        st.subheader("Twoje ostatnie zdarzenia")
+        if history:
+            history_table(history[:5])
+        else:
+            st.info("Brak zdarzeń. Kliknij Zobacz, Do koszyka albo Kup przy dowolnym produkcie.")
  
 elif view == "Polecane dla ciebie":
-    st.header("Rekomendacje dla wybranego użytkownika")
- 
-    with st.container(key="panel_filters"):
-        col1, col2, col3 = st.columns(3)
-        user_id = choose_user(col1, col2)
-        algo_name = col3.selectbox("Algorytm", list(algorithms.keys()))
-        col1, col2, col3, col4 = st.columns(4)
-        category_name = col1.selectbox("Kategoria", list(categories.keys()))
-        min_price = col2.number_input("Cena od", min_value=0.0, value=None)
-        max_price = col3.number_input("Cena do", min_value=0.0, value=None)
-        k = col4.slider("Liczba rekomendacji", 1, 20, 10)
+    left, right = st.columns([1, 4.2], gap="large")
+    with left:
+        user_id = choose_user()
+        algo_name = st.selectbox("Algorytm", list(algorithms.keys()))
+        category_name = st.selectbox("Kategoria", list(categories.keys()))
+        min_price = st.number_input("Cena od", min_value=0.0, value=None)
+        max_price = st.number_input("Cena do", min_value=0.0, value=None)
+        k = st.slider("Liczba rekomendacji", 1, 20, 10)
  
     params = {
         "algorithm": algorithms[algo_name],
@@ -348,76 +444,49 @@ elif view == "Polecane dla ciebie":
     recs = api_get(f"/recommendations/{user_id}", params)["recommendations"]
     history = api_get(f"/history/{user_id}")["history"]
  
-    with st.container(key="recommended"):
-        st.subheader(f" Rekomendacje: {algo_name}")
+    with right:
+        st.subheader(f"Rekomendacje: {algo_name}")
         if recs:
             st.caption("Przyciski na kartach symulują zdarzenia tego użytkownika.")
             product_grid(recs, "user", 5, user_id)
         else:
             st.warning("Brak produktów dla tych ustawień.")
  
-    st.subheader("Historia (20 ostatnich zdarzeń)")
-    if history:
-        history_table(history)
-    else:
-        st.info("Ten użytkownik nie ma jeszcze żadnych zdarzeń.")
+        st.subheader("Historia (20 ostatnich zdarzeń)")
+        if history:
+            history_table(history)
+        else:
+            st.info("Ten użytkownik nie ma jeszcze żadnych zdarzeń.")
  
 elif view == "Podobne produkty":
-    st.header("Podobne produkty")
     products = api_get("/products", {"limit": 50})["products"]
  
-    with st.container(key="panel_filters"):
-        col1, col2 = st.columns([3, 1])
-        product_choice = col1.selectbox("Produkt", products, format_func=product_label)
-        k = col2.slider("Liczba rekomendacji", 1, 20, 10)
+    left, right = st.columns([1, 4.2], gap="large")
+    with left:
+        product_choice = st.selectbox("Produkt", products, format_func=product_label)
+        k = st.slider("Liczba rekomendacji", 1, 20, 10)
+        product_card(product_choice, "chosen")
  
     product_id = product_choice["product_id"]
     cf = api_get(f"/similar/{product_id}", {"algorithm": "item_cf", "k": k})["similar"]
     cb = api_get(f"/similar/{product_id}", {"algorithm": "content", "k": k})["similar"]
  
-    with st.container(key="recommended"):
-        st.subheader("Item-CF: inni klienci oglądali też")
+    with right:
+        st.subheader("Inni klienci oglądali też")
+        st.caption("Item-CF: produkty, które łączą działania tych samych klientów.")
         product_grid(cf, "cf", 5)
  
-    with st.container(key="panel_content"):
-        st.subheader("Content-based: podobne cechy")
+        st.subheader("Podobne cechy")
+        st.caption("Content-based: podobna kategoria, marka i cena.")
         product_grid(cb, "cb", 5)
  
 else:
-    st.header("Porównanie algorytmów")
-    part = st.segmented_control(
-        "Część", ["Dla użytkownika", "Wyniki eksperymentów"], default="Dla użytkownika", key="compare_part",
-        label_visibility="collapsed",
-    ) or "Dla użytkownika"
- 
+    with st.container(key="part"):
+        part = st.radio(
+            "Część", ["Dla użytkownika", "Wyniki eksperymentów"], horizontal=True, key="compare_part", label_visibility="collapsed"
+        )
     if part == "Dla użytkownika":
-        with st.container(key="panel_filters"):
-            col1, col2 = st.columns(2)
-            user_id = choose_user(col1, col2, index=1)
-        compare_for_user(user_id)
-        st.stop()
- 
-    comparison, alpha, groups = load_results()
- 
-    with st.container(key="panel_table"):
-        st.subheader("Porównanie 5 algorytmów (K = 10)")
-        st.dataframe(comparison[["precision", "recall", "hit_rate", "coverage", "time"]])
- 
-    col1, col2 = st.columns(2)
-    with col1, st.container(key="panel_quality"):
-        st.subheader("Precision i Recall")
-        st.bar_chart(comparison[["precision", "recall"]], stack=False, sort=False, color=chart_colors[:2])
-    with col2, st.container(key="panel_alpha"):
-        st.subheader("Wpływ α na hybrydę")
-        st.line_chart(alpha[["precision", "hit_rate"]], color=[chart_colors[0], chart_colors[2]])
- 
-    with st.container(key="panel_groups"):
-        st.subheader("HitRate@10 w grupach aktywności")
-        st.bar_chart(groups.loc[["1-2", "3-9", "10+"]], stack=False, sort=False, color=chart_colors)
- 
-    with st.container(key="recommended"):
-        st.subheader("Wnioski")
-        st.markdown("Popularność osiągnęła najwyższą trafność rekomendacji, natomiast hybryda stanowi dobry kompromis pomiędzy trafnością a różnorodnością.")
-        st.markdown("SVD wyraźnie poprawia wyniki wraz ze wzrostem liczby interakcji użytkownika, podczas gdy Item-CF traci skuteczność.")
-        st.markdown("Najlepszą wartością parametru α dla hybrydy okazało się 0,25.")
+        compare_for_user()
+    else:
+        show_results()
  

@@ -6,3 +6,5 @@ matplotlib
 streamlit
 fastapi
 uvicorn
+requests
+app.py

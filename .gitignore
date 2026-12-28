@@ -5,3 +5,5 @@ eksploracja.py
 nauka_*.py
 .DS_Store
 __pycache__/
+
+prywatne/
