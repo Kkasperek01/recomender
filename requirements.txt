@@ -7,4 +7,3 @@ streamlit
 fastapi
 uvicorn
 requests
-app.py

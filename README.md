@@ -78,6 +78,7 @@ Kody błędów: 404 oznacza nieznany produkt lub algorytm, a 422 nieprawidłowe 
 ## Struktura projektu
 **Aplikacja**
 - `app.py`: interfejs Streamlit.
+- `rysunki.py`: rysunki kategorii produktów.
 - `api.py`: API w FastAPI.
 - `style.css`, `.streamlit/config.toml`: wygląd aplikacji.
  
